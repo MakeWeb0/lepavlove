@@ -1,0 +1,91 @@
+.lk {
+  min-height: 100dvh;
+  background: var(--royal);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: clamp(32px, 7vw, 64px) 20px;
+  overflow: hidden;
+}
+.lk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/img/marca/patron-royal.svg") center / 640px;
+  opacity: .10;
+  pointer-events: none;
+}
+.lk-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.lk-logo {
+  width: min(66%, 230px);
+  height: auto;
+  color: var(--ivory);
+  margin-bottom: 1.4rem;
+}
+.lk-handle {
+  font-family: var(--serif);
+  font-size: clamp(30px, 7vw, 40px);
+  line-height: 1;
+  color: var(--ivory);
+  margin-bottom: .5rem;
+}
+.lk-bio {
+  color: var(--ivory-2);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.lk-loc {
+  color: rgba(242, 233, 213, .66);
+  font-size: 13px;
+  letter-spacing: .01em;
+  margin-top: .35rem;
+}
+
+.lk-links {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 2.2rem 0 1.6rem;
+}
+.lk-links .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.lk-social {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ivory);
+  border: 1px solid var(--line-ivory);
+  transition: background .4s var(--ease), color .4s var(--ease), transform .4s var(--ease);
+}
+.lk-social:hover {
+  background: var(--ivory);
+  color: var(--royal);
+  transform: translateY(-2px);
+}
+.lk-social svg { width: 22px; height: 22px; }
+
+.lk-cta {
+  width: 100%;
+  justify-content: center;
+  height: auto;
+  min-height: 54px;
+  margin-top: 2.4rem;
+  padding-block: 14px;
+}
+.lk-cta .btn__label { white-space: normal; }

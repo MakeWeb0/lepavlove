@@ -100,6 +100,13 @@
       hb[0] && (hb[0].textContent = HE.cta1);
       hb[1] && (hb[1].textContent = HE.cta2);
       set('.hero__tag', rich(HE.tag));
+      const hv = q('#heroVideo');
+      if (hv) {
+        const put = (k, v) => { if (hv.getAttribute(k) !== v) hv.setAttribute(k, v); };
+        put('poster', HE.video ? HE.poster || '' : 'assets/video/hero-poster.jpg?v=2');
+        put('src', HE.video || 'assets/video/hero.mp4?v=2');
+        put('aria-label', HE.video ? HE.videoAlt || 'Vídeo de Le Pavlove Patisserie' : 'Preparación de un iced matcha de fresa en Le Pavlove');
+      }
     }
 
     const A = D.about;
@@ -266,6 +273,16 @@
       }
       const cats = new Set((SH.products || []).filter((p) => !p.hidden).map((p) => p.cat));
       qa('.filter[data-filter]').forEach((f) => { if (f.dataset.filter !== 'all') f.hidden = !cats.has(f.dataset.filter); });
+    }
+
+    const LK = D.links;
+    if (LK && q('.lk-links')) {
+      const bio = q('.lk-bio'); if (bio) bio.innerHTML = rich(LK.bio || '');
+      text('.lk-handle', '@' + (S.instagram || ''));
+      const loc = q('.lk-loc'); if (loc) loc.textContent = (S.street || '') + (S.city ? ', ' + S.city : '');
+      set('.lk-links', (LK.items || []).filter((l) => l.url).map((l) =>
+        `<a class="btn btn--ivory lk-btn" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="btn__fill" aria-hidden="true"></span><span class="btn__bloom" aria-hidden="true"><svg><use href="#flor"></use></svg></span><span class="btn__label">${esc(l.label)}</span></a>`).join(''));
+      const ig = q('.lk-social'); if (ig) ig.href = 'https://www.instagram.com/' + (S.instagram || '');
     }
 
     const ld = q('script[type="application/ld+json"]');

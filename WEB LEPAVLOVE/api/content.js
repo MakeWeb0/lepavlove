@@ -1,12 +1,13 @@
 import { readFile } from 'node:fs/promises';
-import { get } from '@vercel/blob';
+import { head } from '@vercel/blob';
 
-const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' };
+const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store, max-age=0' };
 
 export async function GET() {
   try {
-    const r = await get('data/content.json', { access: 'public', useCache: false });
-    if (r && r.statusCode === 200) return new Response(r.stream, { headers });
+    const meta = await head('data/content.json');
+    const res = await fetch(`${meta.url}?v=${new Date(meta.uploadedAt).getTime()}`, { cache: 'no-store' });
+    if (res.ok) return new Response(await res.text(), { headers });
   } catch {}
   const fallback = await readFile(new URL('../data/content.json', import.meta.url));
   return new Response(fallback, { headers });

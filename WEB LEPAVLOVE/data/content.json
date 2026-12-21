@@ -1,5 +1,13 @@
 {
   "version": 1,
+  "links": {
+    "bio": "Pavlovas, café y pastelería · Elche",
+    "items": [
+      { "label": "Descargar el menú (PDF)", "url": "https://yezkbjlexqakkbsfiejp.supabase.co/storage/v1/object/public/media/uploads/1788526992268-dtx2pgxee2.pdf" },
+      { "label": "Opiniones en Google", "url": "https://maps.app.goo.gl/eZszqWZ8YEziPhKTA" },
+      { "label": "Visitar la web", "url": "https://www.lepavlove.es" }
+    ]
+  },
   "site": {
     "phone": "642 882 027",
     "whatsapp": "34642882027",

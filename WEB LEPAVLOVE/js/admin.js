@@ -19,6 +19,7 @@
     'assets/img/p/galeria/cajas.webp', 'assets/img/fachada.webp',
   ];
   const SIZED = /^assets\/img\/(p|p\/galeria|uploads)\/[^/]+\.webp$/;
+  const HERO = { video: 'assets/video/hero.mp4?v=2', poster: 'assets/video/hero-poster.jpg?v=2' };
   const ICONS = [['flor', 'Flor de Le Pavlove'], ['frambuesa', 'Frambuesa'], ['arandano', 'Arándano'], ['hoja', 'Hoja']];
 
   const SECTIONS = [
@@ -34,6 +35,7 @@
     { id: 'horario', label: 'Horario y contacto', icon: 'hoja', desc: 'Cuándo abres y cómo te encuentran.', page: 'index.html', hash: '#visitanos' },
     { id: 'legal', label: 'Datos legales', icon: 'hoja', desc: 'Titular de la web, copyright y condiciones de compra.', page: 'aviso-legal.html', hash: '' },
     { id: 'aviso', label: 'Aviso especial', icon: 'arandano', desc: 'Un mensaje destacado para todos los clientes.', page: 'index.html', hash: '' },
+    { id: 'enlaces', label: 'Enlaces (bio)', icon: 'hoja', desc: 'Los botones de tu página /enlaces, para la bio de Instagram.', page: 'enlaces.html', hash: '' },
   ];
 
   let D = null;
@@ -59,6 +61,7 @@
     feature: () => ({ img: 'assets/img/p/latte.webp', title: 'Título destacado', text: 'Una frase sobre este grupo de productos.' }),
     beans: () => ({ title: 'Llévate algo a casa', chips: ['250 g · 12 €'] }),
     review: () => ({ name: 'Nombre', text: 'Escribe aquí la opinión.', big: false }),
+    link: () => ({ label: 'Nuevo botón', url: '' }),
     galImg: () => ({ img: 'assets/img/p/pavlova-personal.webp', alt: '' }),
     point: () => ({ title: 'Nuevo punto', text: '' }),
     step: () => ({ img: 'assets/img/p/pavlova-personal.webp', alt: '', icon: 'flor', title: 'Nuevo paso', text: '' }),
@@ -96,7 +99,28 @@
   const card = (title, help, body) => `<section class="card">${title ? `<h2>${title}</h2>` : ''}${help ? `<p class="help">${help}</p>` : ''}${body}</section>`;
   const priceHint = 'Escríbelo como quieras que se vea: 3,30 €';
 
+  const heroVideoCard = () => {
+    const h = D.hero;
+    const own = !!h.video;
+    return card('Vídeo de la portada', 'Se reproduce solo, en bucle y sin sonido. Queda mejor en vertical, de unos 10 a 20 segundos y en MP4. Cuanto menos pese (ideal, menos de 10 MB), antes carga la web.', `
+        <div class="grid">
+          <div class="fld"><span class="fld__l">${own ? 'Tu vídeo' : 'Vídeo original'}</span><video class="vid" src="${esc(pending[h.video] || h.video || HERO.video)}" poster="${own ? src(h.poster) : HERO.poster}" muted playsinline controls preload="metadata"></video>
+            <div class="actions" style="margin-top:8px"><button type="button" class="btn btn--line btn--sm" data-act="pickhero"><svg aria-hidden="true"><use href="#i-video"/></svg>Cambiar vídeo</button>${own ? '<button type="button" class="btn btn--ghost btn--sm" data-act="resethero">Volver al vídeo original</button>' : ''}</div></div>
+          ${own ? T('hero.videoAlt', 'Descripción del vídeo', { hint: 'Qué se ve en él, para personas que no pueden verlo.' }) : ''}
+        </div>
+        <input type="file" id="vidUp" accept="video/mp4,video/webm,video/quicktime" hidden>`);
+  };
+  const dropHeroVideo = () => { delete pending[D.hero.video]; ['video', 'poster', 'videoAlt'].forEach((k) => delete D.hero[k]); };
+
   const VIEWS = {
+    enlaces() {
+      const L = D.links;
+      return card('Página de enlaces', 'Los botones de tu página <b>/enlaces</b> (la que pones en la bio de Instagram). Un botón sin enlace no se muestra.', `<div class="grid">${T('links.bio', 'Frase bajo el logo', { wide: true })}</div>`)
+        + card('Botones', 'Ordénalos con las flechas. El icono es un emoji.', `<div class="list">${L.items.map((l, i) => IT('links.items', i, L.items.length, {
+          title: l.label, small: l.url ? '' : 'sin enlace', live: `links.items.${i}.label`,
+          body: `<div class="grid">${T(`links.items.${i}.label`, 'Texto del botón', { wide: true })}${T(`links.items.${i}.url`, 'Enlace (URL)', { wide: true, ph: 'https://…' })}</div>`,
+        })).join('')}</div>${addBtn('links.items', 'link', 'Añadir botón')}`);
+    },
     inicio() {
       return `${firstTip()}
       ${card('Portada', 'El titular grande y los botones de la primera pantalla. Para poner palabras en <em>cursiva</em> selecciónalas y pulsa «Cursiva».', `
@@ -105,8 +129,9 @@
           ${T('hero.line1', 'Titular · línea 1', { em: true })}${T('hero.line2', 'Titular · línea 2', { em: true })}${T('hero.line3', 'Titular · línea 3', { em: true })}
           ${T('hero.more', 'Texto de «desliza»', { wide: true })}
           ${T('hero.cta1', 'Botón principal')}${T('hero.cta2', 'Botón de pedido online')}
-          ${T('hero.tag', 'Etiqueta sobre el vídeo', { em: true, wide: true })}
+          ${T('hero.tag', 'Etiqueta sobre el vídeo', { em: true, wide: true, hint: 'Si cambias el vídeo, comprueba que este texto siga encajando.' })}
         </div>`)}
+      ${heroVideoCard()}
       ${card('Frases de marca', 'Aparecen en el menú desplegable y al final de la web.', `
         <div class="grid">${T('site.quote', 'Frase del menú desplegable', { em: true, wide: true })}${T('site.footerTitle', 'Frase final de la web', { em: true, wide: true })}</div>`)}`;
     },
@@ -519,6 +544,11 @@
       return;
     }
     if (act === 'pickvideo') { pickVideo(i); return; }
+    if (act === 'pickhero') { pickVideo('hero'); return; }
+    if (act === 'resethero') {
+      if (!(await ask('¿Volver al vídeo original?', 'La portada mostrará de nuevo el vídeo que venía con la web.', 'Volver al original'))) return;
+      dropHeroVideo(); redo(); return;
+    }
     const arr = path && get(path);
     if (act === 'add') { arr.push(TPL[b.dataset.tpl]()); openSet.add(`${path}.${arr.length - 1}`); redo(); return; }
     if (act === 'up' || act === 'down') {
@@ -657,6 +687,7 @@
   }
   const vidInput = () => $('#vidUp');
   function pickVideo(index) {
+    const hero = index === 'hero';
     const inp = vidInput();
     inp.value = '';
     inp.onchange = async () => {
@@ -669,13 +700,23 @@
         const v = document.createElement('video');
         v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(f);
         await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; });
+        if (!v.videoWidth) throw new Error('sin imagen');
         v.currentTime = Math.min(0.6, (v.duration || 1) / 3);
         await new Promise((res) => { v.onseeked = res; });
         const slug = slugOf(f.name);
-        const poster = addCanvasUpload(v, v.videoWidth, v.videoHeight, slug + '-portada', true);
+        const poster = addCanvasUpload(v, v.videoWidth, v.videoHeight, slug + '-portada', !hero);
         const ext = (f.name.match(/\.(mp4|webm|mov)$/i) || [, 'mp4'])[1].toLowerCase();
         const path = `assets/video/uploads/${slug}-${Date.now().toString(36)}.${ext}`;
         pending[path] = url;
+        if (hero) {
+          dropHeroVideo();
+          Object.assign(D.hero, { video: path, poster, videoAlt: '' });
+          URL.revokeObjectURL(v.src);
+          renderEditor(true); changed(true);
+          const mb = Math.round(f.size / 1048576);
+          toast(mb > 12 ? `Vídeo cambiado, pero pesa ${mb} MB y la web tardará más en cargar. Si puedes, usa uno más ligero.` : 'Vídeo cambiado. Se subirá al publicar.', mb > 12 ? 'err' : 'ok');
+          return;
+        }
         D.uploads.push(path);
         const item = { type: 'video', src: path, poster, alt: '', caption: '' };
         if (index == null) { D.events.media.push(item); openSet.add(`events.media.${D.events.media.length - 1}`); } else D.events.media[index] = { ...D.events.media[index], ...item, alt: D.events.media[index].alt, caption: D.events.media[index].caption };
@@ -983,6 +1024,7 @@
   $('#btnDiscard').addEventListener('click', async () => {
     if (!(await ask('¿Deshacer todos los cambios?', 'Volverás a lo que hay publicado ahora mismo en la web.', 'Deshacer'))) return;
     D = JSON.parse(PUB);
+    if (!D.links) D.links = { bio: '', items: [] };
     store.del('lp-draft');
     Object.keys(pending).forEach((p) => delete pending[p]); store.del('lp-pending');
     cartaCat = 0; openSet.clear();
@@ -998,7 +1040,10 @@
       let draft = null;
       try { draft = JSON.parse(store.get('lp-draft')); } catch (e) { }
       D = draft && norm(draft) !== PUB ? draft : pub;
-      if (D === draft) setTimeout(() => toast('Hemos recuperado tus cambios sin publicar.'), 600);
+      if (!D.links) D.links = { bio: '', items: [] };
+      const lostVideo = D === draft && D.hero.video && D.hero.video !== pub.hero.video && !pending[D.hero.video];
+      if (lostVideo) { dropHeroVideo(); ['video', 'poster', 'videoAlt'].forEach((k) => { if (k in pub.hero) D.hero[k] = pub.hero[k]; }); }
+      if (D === draft) setTimeout(() => toast(lostVideo ? 'Hemos recuperado tus cambios, pero el vídeo de la portada no se llegó a publicar. Vuelve a elegirlo.' : 'Hemos recuperado tus cambios sin publicar.', lostVideo ? 'err' : undefined), 600);
       renderNav(); renderEditor(); refreshStatus();
       fit(); loadPreview();
       const probe = (url) => fetch(url + '?action=status', { headers: { 'X-Panel-Token': srvToken() || '' }, cache: 'no-store' })
